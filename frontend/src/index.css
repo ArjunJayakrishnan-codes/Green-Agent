@@ -1,0 +1,395 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    color-scheme: light;
+  }
+  body {
+    color: #0b2a22;
+    min-height: 100vh;
+  }
+  h1, h2, h3 {
+    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  }
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+}
+
+/* Living sunlit biosphere daylight canvas */
+.biosphere-bg {
+  background-color: #f3f7f4;
+  background-image:
+    radial-gradient(ellipse 70% 50% at 12% 0%, rgba(31, 184, 129, 0.09), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 92% 8%, rgba(26, 107, 138, 0.08), transparent 58%),
+    radial-gradient(ellipse 55% 40% at 50% 100%, rgba(200, 122, 26, 0.055), transparent 65%);
+  background-attachment: fixed;
+}
+
+.receipt-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Clean, organic modern panel matching the Energy Prism */
+.prism-surface {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(11, 42, 34, 0.09);
+  border-radius: 18px;
+  box-shadow: 0 2px 6px rgba(11, 42, 34, 0.025), 0 12px 28px -18px rgba(11, 42, 34, 0.12);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.prism-surface-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px -6px rgba(11, 42, 34, 0.12), 0 18px 34px -20px rgba(14, 122, 86, 0.16);
+  border-color: rgba(14, 122, 86, 0.28);
+}
+
+.spectrum-beam {
+  background: linear-gradient(90deg, #0e7a56 0%, #1fb881 28%, #1a6b8a 60%, #c87a1a 100%);
+  background-size: 200% 100%;
+  animation: ecoFlow 7s linear infinite;
+}
+
+.spectrum-beam-vertical {
+  background: linear-gradient(180deg, #0e7a56 0%, #1a6b8a 54%, #c87a1a 100%);
+}
+
+/* Living environmental horizon ribbon across header */
+.eco-horizon-line {
+  background: linear-gradient(90deg, #0e7a56 0%, #1fb881 26%, #1a6b8a 55%, #c87a1a 82%, #0e7a56 100%);
+  background-size: 220% 100%;
+  animation: ecoFlow 12s linear infinite;
+}
+
+@keyframes ecoFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 220% 50%;
+  }
+}
+
+/* Ambient sunlit canopy orbs */
+.canopy-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(68px);
+  will-change: transform;
+}
+.canopy-orb-jade {
+  top: -120px;
+  left: -90px;
+  width: 580px;
+  height: 480px;
+  background: radial-gradient(circle, rgba(31, 184, 129, 0.28) 0%, rgba(14, 122, 86, 0.08) 58%, transparent 75%);
+  animation: canopyDriftA 22s ease-in-out infinite alternate;
+}
+.canopy-orb-stream {
+  top: 8%;
+  right: -110px;
+  width: 540px;
+  height: 480px;
+  background: radial-gradient(circle, rgba(26, 107, 138, 0.22) 0%, rgba(31, 184, 129, 0.06) 58%, transparent 75%);
+  animation: canopyDriftB 26s ease-in-out infinite alternate;
+}
+.canopy-orb-sun {
+  bottom: -150px;
+  left: 32%;
+  width: 600px;
+  height: 440px;
+  background: radial-gradient(circle, rgba(200, 122, 26, 0.16) 0%, rgba(31, 184, 129, 0.06) 55%, transparent 75%);
+  animation: canopyDriftC 24s ease-in-out infinite alternate;
+}
+
+@keyframes canopyDriftA {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(70px, 48px) scale(1.12); }
+}
+@keyframes canopyDriftB {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-64px, 68px) scale(1.1); }
+}
+@keyframes canopyDriftC {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-52px, -36px) scale(1.08); }
+}
+
+/* Dappled diagonal canopy sunlight shafts */
+.sunbeam {
+  position: absolute;
+  top: -25%;
+  width: 180px;
+  height: 150%;
+  transform: rotate(22deg);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 248, 224, 0.34) 0%,
+    rgba(31, 184, 129, 0.09) 42%,
+    transparent 78%
+  );
+  filter: blur(22px);
+  will-change: transform, opacity;
+  animation: sunbeamSway ease-in-out infinite alternate;
+}
+.sunbeam-1 {
+  left: 8%;
+  width: 160px;
+  animation-duration: 12s;
+  opacity: 0.55;
+}
+.sunbeam-2 {
+  left: 26%;
+  width: 210px;
+  animation-duration: 16s;
+  animation-delay: -5s;
+  opacity: 0.42;
+}
+.sunbeam-3 {
+  right: 16%;
+  width: 150px;
+  animation-duration: 14s;
+  animation-delay: -8s;
+  opacity: 0.36;
+}
+@keyframes sunbeamSway {
+  0% { transform: rotate(20deg) translateX(-18px); opacity: 0.28; }
+  100% { transform: rotate(24deg) translateX(24px); opacity: 0.58; }
+}
+
+/* Gentle breeze along atmospheric contour arcs */
+.wind-stream-path {
+  animation: windDrift 14s linear infinite;
+}
+.wind-stream-path-slow {
+  animation: windDrift 22s linear infinite reverse;
+}
+@keyframes windDrift {
+  to {
+    stroke-dashoffset: -144;
+  }
+}
+
+/* Organic bottom rolling hills gentle breathe */
+.hill-breathe {
+  transform-origin: bottom center;
+  animation: hillBreathe 14s ease-in-out infinite alternate;
+}
+@keyframes hillBreathe {
+  0% { transform: scaleY(0.98) translateX(-6px); }
+  100% { transform: scaleY(1.04) translateX(6px); }
+}
+
+/* Corner botanical fronds gently swaying in the breeze */
+.frond-sway-left {
+  transform-origin: 18% 100%;
+  animation: frondLeft 7.5s ease-in-out infinite;
+}
+.frond-sway-right {
+  transform-origin: 82% 100%;
+  animation: frondRight 8.5s ease-in-out infinite;
+}
+@keyframes frondLeft {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(5deg); }
+}
+@keyframes frondRight {
+  0%, 100% { transform: rotate(2deg); }
+  50% { transform: rotate(-5.5deg); }
+}
+
+/* Drifting multi-vein leaves along varied organic breeze paths */
+.bio-leaf {
+  will-change: transform;
+}
+.bio-leaf-a {
+  animation: leafDriftA ease-in-out infinite;
+}
+.bio-leaf-b {
+  animation: leafDriftB ease-in-out infinite;
+}
+.bio-leaf-c {
+  animation: leafDriftC ease-in-out infinite;
+}
+@keyframes leafDriftA {
+  0%, 100% { transform: translate(0px, 0px) rotate(-14deg); }
+  25% { transform: translate(18px, -22px) rotate(12deg); }
+  50% { transform: translate(6px, -42px) rotate(-6deg); }
+  75% { transform: translate(-16px, -18px) rotate(18deg); }
+}
+@keyframes leafDriftB {
+  0%, 100% { transform: translate(0px, 0px) rotate(16deg); }
+  33% { transform: translate(-22px, 20px) rotate(-18deg); }
+  66% { transform: translate(14px, 34px) rotate(22deg); }
+}
+@keyframes leafDriftC {
+  0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+  25% { transform: translate(-14px, -28px) rotate(26deg); }
+  50% { transform: translate(12px, -12px) rotate(-14deg); }
+  75% { transform: translate(-8px, 24px) rotate(12deg); }
+}
+
+/* Rising photosynthesis oxygen / dew motes */
+.bio-mote {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: moteRise ease-in-out infinite;
+}
+@keyframes moteRise {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.7);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateY(-130px) translateX(18px) scale(1.08);
+    opacity: 0.36;
+  }
+  85% {
+    opacity: 0.2;
+  }
+  100% {
+    transform: translateY(-280px) translateX(-14px) scale(1.25);
+    opacity: 0;
+  }
+}
+
+/* Subtle leaf sway on brand emblem */
+.leaf-sway {
+  transform-origin: 50% 85%;
+  animation: gentleSway 5.5s ease-in-out infinite;
+}
+@keyframes gentleSway {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(3.5deg); }
+}
+
+/* Living emerald pulse ring on active status dot */
+.eco-live-ring {
+  position: relative;
+}
+.eco-live-ring::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  border: 1.5px solid #1fb881;
+  animation: livingRipple 2.2s ease-out infinite;
+}
+@keyframes livingRipple {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eco-horizon-line,
+  .spectrum-beam,
+  .canopy-orb,
+  .sunbeam,
+  .wind-stream-path,
+  .wind-stream-path-slow,
+  .hill-breathe,
+  .frond-sway-left,
+  .frond-sway-right,
+  .bio-leaf,
+  .bio-mote,
+  .leaf-sway,
+  .eco-live-ring::after,
+  .animate-living-dot,
+  .stream-active {
+    animation: none !important;
+  }
+}
+
+/* Purposeful subtle animations */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-up {
+  animation: fadeUp 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes gentlePulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(1.22);
+  }
+}
+.animate-living-dot {
+  animation: gentlePulse 2.4s ease-in-out infinite;
+}
+
+@keyframes streamDash {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+.stream-active {
+  stroke-dasharray: 7 9;
+  animation: streamDash 1.5s linear infinite;
+}
+
+/* Sleek custom range slider */
+input[type='range'].eco-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #0e7a56 0%, #1a6b8a 100%);
+  outline: none;
+}
+input[type='range'].eco-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2.5px solid #0e7a56;
+  box-shadow: 0 2px 6px rgba(11, 42, 34, 0.2);
+  cursor: pointer;
+  transition: transform 150ms ease;
+}
+input[type='range'].eco-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(11, 42, 34, 0.18);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #0e7a56;
+}
