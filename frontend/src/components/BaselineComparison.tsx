@@ -236,13 +236,17 @@ export function BaselineComparison({ metrics, comparison }: BaselineComparisonPr
                     Interactive Policy Comparison
                   </h2>
                   <p className="text-[12px] text-[#4C665E]">
-                    Adjust quality threshold <span className="font-mono">τ</span>, switch baselines, or click any Pareto node — verified on <strong className="text-[#0B2A22]">{detail.complete_problem_count} identical problems</strong>.
+                    <strong className="text-[#0B2A22]">{detail.name}</strong> · Run ID{' '}
+                    <code className="select-all rounded bg-[#F3F7F4] px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-[#0B2A22] ring-1 ring-[#0B2A22]/10">
+                      {detail.matrix_id.slice(0, 8)}
+                    </code>{' '}
+                    · Verified on <strong className="text-[#0B2A22]">{detail.complete_problem_count} identical problems</strong>.
                   </p>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                {matrices.length > 1 && (
+                {matrices.length > 0 && (
                   <select
                     value={selectedId}
                     onChange={(e) => setSelectedId(e.target.value)}
@@ -250,7 +254,7 @@ export function BaselineComparison({ metrics, comparison }: BaselineComparisonPr
                   >
                     {matrices.map((m) => (
                       <option key={m.matrix_id} value={m.matrix_id}>
-                        {m.suite_id} · {m.matrix_id.slice(0, 6)} ({m.completed_cells} checks)
+                        {m.name} · {m.matrix_id.slice(0, 6)} ({m.completed_cells} checks)
                       </option>
                     ))}
                   </select>
