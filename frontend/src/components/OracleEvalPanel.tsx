@@ -600,22 +600,22 @@ export function OracleEvalPanel({ disabled }: { disabled?: boolean }) {
             extraActions={
               <>
                 <a
-                  href={`/api/eval/matrices/${active.matrix_id}/export?format=csv`}
-                  className="inline-flex items-center gap-1  border border-[#0B2A22]/10 bg-white/85 px-2.5 py-1.5 text-[11px] font-medium text-[#2D3E38] hover:bg-[#F3F7F4]"
+                  href={`${API_BASE_URL}/api/eval/matrices/${active.matrix_id}/export?format=csv`}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#0B2A22]/15 bg-white/85 px-2.5 py-1.5 text-[11px] font-medium text-[#2D3E38] hover:bg-[#F3F7F4]"
                 >
                   <FileSpreadsheet className="h-3.5 w-3.5 text-[#0B2A22]" />
                   CSV
                 </a>
                 <a
-                  href={`/api/eval/matrices/${active.matrix_id}/export?format=latex&threshold=${threshold}`}
-                  className="inline-flex items-center gap-1  border border-[#0B2A22]/10 bg-white/85 px-2.5 py-1.5 text-[11px] font-medium text-[#2D3E38] hover:bg-[#F3F7F4]"
+                  href={`${API_BASE_URL}/api/eval/matrices/${active.matrix_id}/export?format=latex&threshold=${threshold}`}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#0B2A22]/15 bg-white/85 px-2.5 py-1.5 text-[11px] font-medium text-[#2D3E38] hover:bg-[#F3F7F4]"
                 >
                   <Download className="h-3.5 w-3.5 text-sky-600" />
                   LaTeX
                 </a>
                 <a
-                  href={`/api/eval/matrices/${active.matrix_id}/export?format=json&threshold=${threshold}`}
-                  className="inline-flex items-center gap-1  border border-[#0B2A22]/10 bg-white/85 px-2.5 py-1.5 text-[11px] font-medium text-[#2D3E38] hover:bg-[#F3F7F4]"
+                  href={`${API_BASE_URL}/api/eval/matrices/${active.matrix_id}/export?format=json&threshold=${threshold}`}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#0B2A22]/15 bg-white/85 px-2.5 py-1.5 text-[11px] font-medium text-[#2D3E38] hover:bg-[#F3F7F4]"
                 >
                   <FileText className="h-3.5 w-3.5 text-[#2D3E38]" />
                   JSON

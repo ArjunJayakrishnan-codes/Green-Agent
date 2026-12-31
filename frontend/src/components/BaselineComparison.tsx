@@ -21,7 +21,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { formatCarbon, formatKwh, formatLatency, formatPct } from '../api'
+import { API_BASE_URL, formatCarbon, formatKwh, formatLatency, formatPct } from '../api'
 import type { BaselineComparison as BaselineComparisonType, MetricsResponse } from '../types'
 import { ExportableCard } from './ExportableCard'
 
@@ -106,7 +106,7 @@ export function BaselineComparison({ metrics, comparison }: BaselineComparisonPr
   const [loadingThreshold, setLoadingThreshold] = useState(false)
 
   useEffect(() => {
-    fetch('/api/eval/matrices')
+    fetch(`${API_BASE_URL}/api/eval/matrices`)
       .then((r) => (r.ok ? r.json() : []))
       .then((list: MatrixSummary[]) => {
         const done = list.filter((m) => m.status === 'completed')
@@ -120,7 +120,7 @@ export function BaselineComparison({ metrics, comparison }: BaselineComparisonPr
     if (!selectedId) return
     const timer = window.setTimeout(() => {
       setLoadingThreshold(true)
-      fetch(`/api/eval/matrices/${selectedId}?threshold=${threshold.toFixed(2)}`)
+      fetch(`${API_BASE_URL}/api/eval/matrices/${selectedId}?threshold=${threshold.toFixed(2)}`)
         .then((r) => (r.ok ? r.json() : null))
         .then((d: MatrixDetail | null) => setDetail(d))
         .catch(() => {})
