@@ -28,6 +28,7 @@ import {
   YAxis,
 } from 'recharts'
 import { API_BASE_URL } from '../api'
+import { EcoLoader } from './EcoLoader'
 import { ExportableCard } from './ExportableCard'
 
 interface EvalProblemInfo {
@@ -174,6 +175,7 @@ export function OracleEvalPanel({ disabled }: { disabled?: boolean }) {
   const [showProblems, setShowProblems] = useState(false)
   const [showAdvanced, setShowAdvanced] = useState(false)
   const [launching, setLaunching] = useState(false)
+  const [loadingInitial, setLoadingInitial] = useState(true)
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
   const [inspected, setInspected] = useState<{
     problemId: string
@@ -201,6 +203,8 @@ export function OracleEvalPanel({ disabled }: { disabled?: boolean }) {
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load benchmark suites.')
+    } finally {
+      setLoadingInitial(false)
     }
   }, [active, threshold])
 
@@ -299,6 +303,15 @@ export function OracleEvalPanel({ disabled }: { disabled?: boolean }) {
       'Too Big (Wasted)': p.over_routing_rate_pct,
       'Too Small (Failed)': p.under_routing_rate_pct,
     }))
+
+  if (loadingInitial && !active) {
+    return (
+      <EcoLoader
+        label="Loading Carbon Lab…"
+        sublabel="Fetching benchmark suites and exact pass/fail results"
+      />
+    )
+  }
 
   return (
     <div className="space-y-5">

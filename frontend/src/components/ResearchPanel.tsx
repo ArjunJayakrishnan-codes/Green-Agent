@@ -32,6 +32,7 @@ import type {
   ExperimentSummaryItem,
   RoutingPolicy,
 } from '../types'
+import { EcoLoader } from './EcoLoader'
 import { ExportableCard } from './ExportableCard'
 
 const PRIMARY_POLICIES: Array<{ key: RoutingPolicy; label: string; color: string }> = [
@@ -64,6 +65,7 @@ export function ResearchPanel({ disabled, onExperimentDone }: { disabled?: boole
   ])
   const [showAblations, setShowAblations] = useState(false)
   const [launching, setLaunching] = useState(false)
+  const [loadingInitial, setLoadingInitial] = useState(true)
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
   const [showPrompts, setShowPrompts] = useState(true)
   const [inspectedTask, setInspectedTask] = useState<{ taskId: string; promptId: string; policy: string; response: string | null; reason: string | null } | null>(null)
@@ -81,6 +83,8 @@ export function ResearchPanel({ disabled, onExperimentDone }: { disabled?: boole
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load benchmark data.')
+    } finally {
+      setLoadingInitial(false)
     }
   }, [activeExp])
 
@@ -186,6 +190,15 @@ export function ResearchPanel({ disabled, onExperimentDone }: { disabled?: boole
     activeExp && activeExp.total_runs > 0
       ? Math.round(((activeExp.completed_runs + activeExp.failed_runs) / activeExp.total_runs) * 100)
       : 0
+
+  if (loadingInitial && !activeExp) {
+    return (
+      <EcoLoader
+        label="Loading Experiments…"
+        sublabel="Fetching controlled multi-policy benchmark runs"
+      />
+    )
+  }
 
   return (
     <div className="space-y-5">

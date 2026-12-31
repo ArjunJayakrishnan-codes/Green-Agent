@@ -23,6 +23,7 @@ import {
 } from 'recharts'
 import { API_BASE_URL, formatCarbon, formatKwh, formatLatency, formatPct } from '../api'
 import type { BaselineComparison as BaselineComparisonType, MetricsResponse } from '../types'
+import { EcoLoader } from './EcoLoader'
 import { ExportableCard } from './ExportableCard'
 
 interface MatrixSummary {
@@ -104,8 +105,10 @@ export function BaselineComparison({ metrics, comparison }: BaselineComparisonPr
   const [domainFilter, setDomainFilter] = useState<'all' | 'math' | 'coding' | 'mcq'>('all')
   const [tasksPerDay, setTasksPerDay] = useState<number>(10000)
   const [loadingThreshold, setLoadingThreshold] = useState(false)
+  const [loadingList, setLoadingList] = useState(true)
 
   useEffect(() => {
+    setLoadingList(true)
     fetch(`${API_BASE_URL}/api/eval/matrices`)
       .then((r) => (r.ok ? r.json() : []))
       .then((list: MatrixSummary[]) => {
@@ -114,6 +117,7 @@ export function BaselineComparison({ metrics, comparison }: BaselineComparisonPr
         if (done.length > 0) setSelectedId(done[0].matrix_id)
       })
       .catch(() => {})
+      .finally(() => setLoadingList(false))
   }, [])
 
   useEffect(() => {
@@ -792,6 +796,11 @@ export function BaselineComparison({ metrics, comparison }: BaselineComparisonPr
             })()}
           </ExportableCard>
         </>
+      ) : loadingList || loadingThreshold || (selectedId && !detail) ? (
+        <EcoLoader
+          label="Loading comparison matrix…"
+          sublabel="Fetching verified Carbon Lab runs and Pareto points"
+        />
       ) : (
         <div className="prism-surface p-12 text-center">
           <div className="font-display text-[20px] font-bold text-[#0B2A22]">No completed Carbon Lab run yet</div>

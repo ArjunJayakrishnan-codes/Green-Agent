@@ -141,6 +141,11 @@ export default function App() {
       />
 
       <main className="mx-auto max-w-[1280px] space-y-5 px-4 pt-6 sm:px-6">
+        {loadingMeta && (
+          <div className="overflow-hidden rounded-full bg-[#DCE6E1]" aria-label="Loading telemetry">
+            <div className="spectrum-beam h-1 w-full rounded-full" />
+          </div>
+        )}
         {health && health.notes.length > 0 && (
           <div className="flex items-start gap-2.5 rounded-xl border border-[#C97A16]/30 bg-[#FBF1E3] px-4 py-2.5 text-xs text-[#7B4B0E]">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#C97A16]" />
@@ -163,6 +168,7 @@ export default function App() {
 
         {tab !== 'home' && <KpiCards metrics={metrics} />}
 
+        <div key={tab} className="animate-fade-up space-y-5">
         {tab === 'home' && (
           <HomePage
             health={health}
@@ -217,6 +223,7 @@ export default function App() {
             onSelect={handleSelectTask}
           />
         )}
+        </div>
 
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[#0B2A22]/15 pt-4 font-mono text-[10px] uppercase tracking-wider text-[#4C665E]">
           <span>
