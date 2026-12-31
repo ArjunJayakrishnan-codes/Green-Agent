@@ -1,0 +1,14 @@
+# Exclude dev/local artifacts from Docker build context
+.git
+.venv
+venv
+env
+**/__pycache__
+**/*.pyc
+.pytest_cache
+frontend/node_modules
+frontend/dist
+frontend/.vite
+.env
+emissions.csv
+*.log

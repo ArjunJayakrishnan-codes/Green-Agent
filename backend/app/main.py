@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import logging
+import os
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api.oracle_routes import router as oracle_router
 from app.api.routes import router as api_router
@@ -144,13 +147,29 @@ def create_app(
     app.include_router(api_router)
     app.include_router(oracle_router)
 
-    @app.get("/")
-    def root() -> dict[str, str]:
-        return {
-            "app": "GreenAgent",
-            "docs": "/docs",
-            "health": "/api/health",
-        }
+    static_env = os.environ.get("GREENAGENT_STATIC_DIR")
+    static_dir = Path(static_env).resolve() if static_env else None
+    if static_dir and (static_dir / "index.html").is_file():
+        assets_dir = static_dir / "assets"
+        if assets_dir.is_dir():
+            app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
+
+        @app.get("/{full_path:path}")
+        def serve_spa(full_path: str):
+            if full_path.startswith("api/") or full_path in {"docs", "openapi.json", "redoc"}:
+                raise HTTPException(status_code=404, detail="Not found")
+            candidate = (static_dir / full_path).resolve()
+            if full_path and candidate.is_file() and static_dir in candidate.parents:
+                return FileResponse(str(candidate))
+            return FileResponse(str(static_dir / "index.html"))
+    else:
+        @app.get("/")
+        def root() -> dict[str, str]:
+            return {
+                "app": "GreenAgent",
+                "docs": "/docs",
+                "health": "/api/health",
+            }
 
     return app
 

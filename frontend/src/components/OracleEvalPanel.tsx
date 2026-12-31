@@ -27,6 +27,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
+import { API_BASE_URL } from '../api'
 import { ExportableCard } from './ExportableCard'
 
 interface EvalProblemInfo {
@@ -149,7 +150,7 @@ interface MatrixAnalysis {
 }
 
 async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const r = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...init })
+  const r = await fetch(`${API_BASE_URL}${url}`, { headers: { 'Content-Type': 'application/json' }, ...init })
   if (!r.ok) {
     let msg = `HTTP ${r.status}`
     try {
