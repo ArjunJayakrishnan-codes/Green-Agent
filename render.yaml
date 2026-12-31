@@ -11,9 +11,9 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
-      - key: GREENAGENT_DATABASE_URL
+      - key: DATABASE_URL
         value: sqlite:///../data/greenagent.db
       - key: GREENAGENT_CORS_ORIGINS
         value: "*"
-      - key: GREENAGENT_OLLAMA_BASE_URL
+      - key: OLLAMA_BASE_URL
         value: http://127.0.0.1:11434
