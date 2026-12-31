@@ -9,7 +9,7 @@ env/
 
 # Environment & Local Data
 .env
-data/
+/data/
 *.db
 *.db-wal
 *.db-shm
