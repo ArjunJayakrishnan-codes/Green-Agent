@@ -22,7 +22,7 @@ async def test_ollama_generate_success() -> None:
         assert request.url.path == "/api/generate"
         body = json.loads(request.content)
         assert body["model"] == "qwen2.5:0.5b"
-        assert body["stream"] is False
+        assert body["stream"] is True
         return httpx.Response(
             200,
             json={

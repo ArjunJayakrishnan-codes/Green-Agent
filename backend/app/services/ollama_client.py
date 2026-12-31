@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import time
 from dataclasses import dataclass
@@ -68,11 +69,11 @@ class OllamaClient:
     def _make_client(self, timeout: float) -> httpx.AsyncClient:
         return httpx.AsyncClient(
             base_url=self.base_url,
-            timeout=httpx.Timeout(timeout, connect=min(5.0, timeout)),
+            timeout=httpx.Timeout(timeout, connect=min(10.0, timeout)),
             transport=self._transport,
         )
 
-    async def list_models(self, timeout: float = 5.0) -> list[dict[str, Any]]:
+    async def list_models(self, timeout: float = 15.0) -> list[dict[str, Any]]:
         """Return installed models from `GET /api/tags`."""
         try:
             async with self._make_client(timeout=timeout) as client:
@@ -98,7 +99,7 @@ class OllamaClient:
         except httpx.RequestError as exc:
             raise OllamaUnavailableError(_format_ollama_error(exc, self.base_url)) from exc
 
-    async def list_model_names(self, timeout: float = 5.0) -> set[str]:
+    async def list_model_names(self, timeout: float = 15.0) -> set[str]:
         models = await self.list_models(timeout=timeout)
         names: set[str] = set()
         for entry in models:
@@ -115,7 +116,12 @@ class OllamaClient:
         timeout_seconds: float | None = None,
         temperature: float = 0.2,
     ) -> OllamaGenerateResult:
-        """Run non-streaming generation against `POST /api/generate`."""
+        """Run streaming NDJSON generation against `POST /api/generate`.
+
+        Streaming keeps remote tunnels/proxies (e.g., Cloudflare, Render) alive
+        by emitting bytes as tokens are generated while preserving exact token
+        counts, timings, and fallback parsing for single-JSON mock responses.
+        """
         effective_timeout = timeout_seconds if timeout_seconds is not None else self.timeout_seconds
         options: dict[str, Any] = {
             "temperature": temperature,
@@ -127,7 +133,7 @@ class OllamaClient:
         payload: dict[str, Any] = {
             "model": model,
             "prompt": prompt,
-            "stream": False,
+            "stream": True,
             "keep_alive": self.keep_alive,
             "options": options,
         }
@@ -135,9 +141,57 @@ class OllamaClient:
             payload["system"] = system
 
         start = time.perf_counter()
+        chunks: list[str] = []
+        final_data: dict[str, Any] = {}
         try:
             async with self._make_client(timeout=effective_timeout) as client:
-                resp = await client.post("/api/generate", json=payload)
+                async with client.stream("POST", "/api/generate", json=payload) as resp:
+                    if resp.status_code == 404:
+                        detail = (await resp.aread()).decode("utf-8", "replace")
+                        raise OllamaModelNotFoundError(
+                            f"Model '{model}' is not available in Ollama at {self.base_url}. "
+                            f"Pull it with `ollama pull {model}`. Detail: {detail}"
+                        )
+                    if resp.status_code >= 400:
+                        body_text = (await resp.aread()).decode("utf-8", "replace")
+                        if "not found" in body_text.lower():
+                            raise OllamaModelNotFoundError(
+                                f"Model '{model}' not found in Ollama. Detail: {body_text}"
+                            )
+                        raise OllamaError(
+                            f"Ollama /api/generate failed (HTTP {resp.status_code}) for model '{model}': {body_text}"
+                        )
+
+                    saw_line = False
+                    async for line in resp.aiter_lines():
+                        stripped = line.strip()
+                        if not stripped:
+                            continue
+                        saw_line = True
+                        try:
+                            frame = json.loads(stripped)
+                        except ValueError as exc:
+                            raise OllamaError(
+                                f"Invalid JSON stream frame from Ollama for model '{model}'"
+                            ) from exc
+                        if not isinstance(frame, dict):
+                            raise OllamaError(
+                                f"Invalid JSON stream payload from Ollama for model '{model}'"
+                            )
+                        if isinstance(frame.get("error"), str):
+                            raise OllamaError(
+                                f"Ollama error for model '{model}': {frame['error']}"
+                            )
+                        piece = frame.get("response")
+                        if isinstance(piece, str):
+                            chunks.append(piece)
+                        if frame.get("done") is True or "done_reason" in frame or "eval_count" in frame:
+                            final_data = frame
+
+                    if not saw_line:
+                        raise OllamaError(
+                            f"Ollama returned an empty stream for model '{model}'"
+                        )
         except httpx.TimeoutException as exc:
             elapsed_ms = (time.perf_counter() - start) * 1000.0
             logger.warning("Ollama timeout for model=%s after %.1f ms", model, elapsed_ms)
@@ -152,34 +206,13 @@ class OllamaClient:
             raise OllamaUnavailableError(_format_ollama_error(exc, self.base_url)) from exc
 
         elapsed_ms = (time.perf_counter() - start) * 1000.0
-
-        if resp.status_code == 404:
-            detail = resp.text
-            raise OllamaModelNotFoundError(
-                f"Model '{model}' is not available in Ollama at {self.base_url}. "
-                f"Pull it with `ollama pull {model}`. Detail: {detail}"
-            )
-
-        if resp.status_code >= 400:
-            body_text = resp.text
-            if "not found" in body_text.lower():
-                raise OllamaModelNotFoundError(
-                    f"Model '{model}' not found in Ollama. Detail: {body_text}"
-                )
-            raise OllamaError(
-                f"Ollama /api/generate failed (HTTP {resp.status_code}) for model '{model}': {body_text}"
-            )
-
-        try:
-            data = resp.json()
-        except ValueError as exc:
-            raise OllamaError(f"Invalid JSON response from Ollama for model '{model}'") from exc
-
-        response_text = data.get("response")
-        if not isinstance(response_text, str):
+        data = final_data or {}
+        if not chunks and not isinstance(data.get("response"), str):
             raise OllamaError(
                 f"Ollama response missing string 'response' field for model '{model}'"
             )
+
+        response_text = "".join(chunks) if chunks else str(data.get("response", ""))
 
         # Prefer wall-clock latency while also retaining Ollama's internal nanosecond timings.
         total_duration_ns = data.get("total_duration")
