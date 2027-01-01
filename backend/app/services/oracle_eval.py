@@ -397,21 +397,38 @@ class OracleEvalService:
                         init_m = models[tier_idx]
                     elif policy_id == "green_adaptive":
                         # Strict Leave-One-Out Cross-Validation (ZERO leakage / ZERO hardcoding!):
-                        # Estimate Laplace-smoothed domain pass rate p_hat and mean energy e_hat
-                        # strictly from OTHER problems in the same domain.
+                        # Use Empirical Bayes (James-Stein) shrinkage to pool domain-level stats
+                        # with the model's global pass rate and energy across all OTHER problems
+                        # (`op != pid`). Eliminates small-sample knife-edge LOO variance (e.g. n=6/domain).
+                        train_all = [op for op in complete_pids if op != pid]
                         train_dom = [
-                            op for op in complete_pids
-                            if op != pid and _PROBLEM_MAP[op].domain == prob.domain
+                            op for op in train_all
+                            if _PROBLEM_MAP[op].domain == prob.domain
                         ]
+                        shrink_alpha = 6.0
                         p_hat_map: dict[str, float] = {}
                         e_hat_map: dict[str, float] = {}
                         for m in models:
-                            if train_dom:
-                                succ = sum(1 for op in train_dom if cell_map[(op, m)].correct)
-                                p_hat_map[m] = (succ + 1.0) / (len(train_dom) + 2.0)
-                                e_hat_map[m] = statistics.fmean(
+                            if train_all:
+                                p_global = (sum(1 for op in train_all if cell_map[(op, m)].correct) + 1.0) / (
+                                    len(train_all) + 2.0
+                                )
+                                e_global = statistics.fmean(
                                     (cell_map[(op, m)].energy_kwh or 0.0) * 1_000_000.0
-                                    for op in train_dom
+                                    for op in train_all
+                                )
+                                succ_d = sum(1 for op in train_dom if cell_map[(op, m)].correct)
+                                e_dom = (
+                                    statistics.fmean(
+                                        (cell_map[(op, m)].energy_kwh or 0.0) * 1_000_000.0
+                                        for op in train_dom
+                                    )
+                                    if train_dom
+                                    else e_global
+                                )
+                                p_hat_map[m] = (succ_d + shrink_alpha * p_global) / (len(train_dom) + shrink_alpha)
+                                e_hat_map[m] = (len(train_dom) * e_dom + shrink_alpha * e_global) / (
+                                    len(train_dom) + shrink_alpha
                                 )
                             else:
                                 p_hat_map[m] = 0.5
