@@ -397,8 +397,10 @@ class OracleEvalService:
                         init_m = models[tier_idx]
                     elif policy_id == "green_adaptive":
                         # Strict Leave-One-Out Cross-Validation (ZERO leakage / ZERO hardcoding!):
-                        # Estimate Laplace-smoothed domain pass rate p_hat and mean energy e_hat
-                        # strictly from OTHER problems in the same domain.
+                        # Estimate Laplace-smoothed domain pass rate p_hat and robust MEDIAN energy
+                        # e_hat strictly from OTHER problems in the same domain (median prevents a
+                        # single latency/network spike from inverting a smaller model's cost above
+                        # a larger model's cost).
                         train_dom = [
                             op for op in complete_pids
                             if op != pid and _PROBLEM_MAP[op].domain == prob.domain
@@ -409,7 +411,7 @@ class OracleEvalService:
                             if train_dom:
                                 succ = sum(1 for op in train_dom if cell_map[(op, m)].correct)
                                 p_hat_map[m] = (succ + 1.0) / (len(train_dom) + 2.0)
-                                e_hat_map[m] = statistics.fmean(
+                                e_hat_map[m] = statistics.median(
                                     (cell_map[(op, m)].energy_kwh or 0.0) * 1_000_000.0
                                     for op in train_dom
                                 )
@@ -418,23 +420,40 @@ class OracleEvalService:
                                 e_hat_map[m] = 100.0 * (model_idx[m] + 1)
 
                         if use_escalation:
-                            # Optimal Sequential Testing (Smith's Rule / Full-Permutation Expected Energy):
-                            # Evaluates every full ordering (m1 -> m2 -> ... -> mK) minimizing expected total
-                            # energy, ensuring we NEVER give up early while an untried model remains.
-                            # Automatically reorders by bang-for-buck (p_hat / e_hat), e.g., skipping an
-                            # expensive dominated model ahead of a stronger cheaper one!
-                            best_chain: tuple[str, ...] | None = None
-                            best_score = float("inf")
-                            for perm in itertools.permutations(models, len(models)):
-                                prob_reach = 1.0
-                                exp_e = 0.0
-                                for m in perm:
-                                    exp_e += prob_reach * e_hat_map[m]
-                                    prob_reach *= (1.0 - p_hat_map[m])
-                                if exp_e < best_score:
-                                    best_score = exp_e
-                                    best_chain = perm
-                            planned_chain = best_chain or tuple(models)
+                            # Optimal Ascending Cascade via Exact Empirical LOO Expected Energy:
+                            # Evaluates every strictly ascending subset ending at the largest model
+                            # (e.g., (0.5B, 3B, 7B), (0.5B, 7B), (3B, 7B), (7B,)) directly on the
+                            # other training problems in the same domain — NO bogus independence
+                            # assumption, and NEVER retries a smaller model after a larger one fails!
+                            largest_m = models[-1]
+                            candidate_chains = [
+                                comb
+                                for r in range(1, len(models) + 1)
+                                for comb in itertools.combinations(models, r)
+                                if largest_m in comb
+                            ]
+                            if train_dom:
+                                best_chain: tuple[str, ...] = (largest_m,)
+                                best_key = (float("inf"), len(models))
+                                for ch in candidate_chains:
+                                    energies_train: list[float] = []
+                                    for op in train_dom:
+                                        e_sum = 0.0
+                                        for cm in ch:
+                                            oc = cell_map[(op, cm)]
+                                            e_sum += (oc.energy_kwh or 0.0) * 1_000_000.0
+                                            if oc.correct:
+                                                break
+                                        energies_train.append(e_sum)
+                                    # Use robust median to prevent single-outlier distortion on small n
+                                    exp_e = statistics.median(energies_train)
+                                    key = (exp_e, len(ch))
+                                    if key < best_key:
+                                        best_key = key
+                                        best_chain = ch
+                                planned_chain = best_chain
+                            else:
+                                planned_chain = tuple(models)
                             init_m = planned_chain[0]
                         else:
                             # Direct single-call routing: pick lowest-energy model meeting threshold;
